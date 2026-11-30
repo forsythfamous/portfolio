@@ -1,0 +1,21 @@
+{
+  "id": "registry",
+  "title": "One image, three registries",
+  "summary": "A multi-stage build produces one distroless image. The same index digest is pushed to Docker Hub, Azure Container Registry and Amazon ECR, and scanned before release.",
+  "components": [
+    { "id": "src", "name": "Source", "kind": "client", "tech": "React + Express · package.json version", "col": 0, "row": 1, "note": "Version and commit SHA are read from the repository, never typed by hand, and embedded as OCI labels." },
+    { "id": "build", "name": "Multi-stage build", "kind": "service", "tech": "node:24-slim → distroless nodejs24 nonroot", "col": 1, "row": 1, "note": "The server is bundled with esbuild so the runtime stage holds only dist/ and server.mjs: no node_modules, no shell, UID 65532." },
+    { "id": "scan", "name": "CVE scans", "kind": "external", "tech": "ECR basic scan · Trivy", "col": 2, "row": 0, "note": "Two independent scanners reported 0 critical and 0 high on 1.1.0." },
+    { "id": "hub", "name": "Docker Hub", "kind": "datastore", "tech": "public · scoped token", "col": 2, "row": 1 },
+    { "id": "acr", "name": "Azure ACR", "kind": "datastore", "tech": "Basic · Entra ID · admin off", "col": 2, "row": 2 },
+    { "id": "ecr", "name": "Amazon ECR", "kind": "datastore", "tech": "IMMUTABLE tags · scan on push", "col": 2, "row": 3 }
+  ],
+  "flows": [
+    { "from": "src", "to": "build", "label": "docker build, once", "type": "control" },
+    { "from": "build", "to": "scan", "label": "image scanned", "type": "control" },
+    { "from": "build", "to": "hub", "label": "same digest", "type": "data" },
+    { "from": "build", "to": "acr", "label": "same digest", "type": "data" },
+    { "from": "build", "to": "ecr", "label": "same digest", "type": "data" }
+  ],
+  "boundaries": []
+}
