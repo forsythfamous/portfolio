@@ -1,0 +1,25 @@
+{
+  "id": "registry",
+  "title": "One image, three registries",
+  "summary": "A two-stage build produces one distroless image. The same index digest is pushed to Docker Hub, Azure Container Registry and Amazon ECR, then compared.",
+  "components": [
+    { "id": "src", "name": "Source", "kind": "client", "tech": "React + Express, esbuild server bundle", "col": 0, "row": 1, "note": "The server is bundled into one file so the runtime image needs no node_modules." },
+    { "id": "build", "name": "Build stage", "kind": "job", "tech": "node:24-slim · npm ci · vite build", "col": 1, "row": 1, "note": "Manifests are copied before source so the dependency layer stays cached. Compilers and dependencies never leave this stage." },
+    { "id": "image", "name": "Runtime image", "kind": "service", "tech": "distroless nodejs24 · nonroot · no shell", "col": 2, "row": 1, "note": "Contains dist, the server bundle and Node only. Healthcheck calls /api/health with the bundled Node binary." },
+    { "id": "hub", "name": "Docker Hub", "kind": "external", "tech": "public · scoped access token", "col": 3, "row": 0, "note": "The public pull source." },
+    { "id": "acr", "name": "Azure Container Registry", "kind": "external", "tech": "Basic · Entra ID · admin user off", "col": 3, "row": 1, "note": "Torn down after verification, per the README." },
+    { "id": "ecr", "name": "Amazon ECR", "kind": "external", "tech": "IMMUTABLE tags · scan on push", "col": 3, "row": 2, "note": "Torn down after verification, per the README." },
+    { "id": "scan", "name": "CVE scanners", "kind": "job", "tech": "ECR basic scan · Trivy", "col": 2, "row": 2, "note": "Two scanners with different databases; both reported 0 critical and 0 high on 1.1.0." }
+  ],
+  "flows": [
+    { "from": "src", "to": "build", "label": "docker build, filtered by .dockerignore", "type": "data" },
+    { "from": "build", "to": "image", "label": "COPY --from=build: artifacts only", "type": "data" },
+    { "from": "image", "to": "hub", "label": "push 1.1.0 and sha tag", "type": "data" },
+    { "from": "image", "to": "acr", "label": "push, same digest", "type": "data" },
+    { "from": "image", "to": "ecr", "label": "push, same digest", "type": "data" },
+    { "from": "ecr", "to": "scan", "label": "scan on push", "type": "control" }
+  ],
+  "boundaries": [
+    { "name": "Registries", "contains": ["hub", "acr", "ecr"] }
+  ]
+}
