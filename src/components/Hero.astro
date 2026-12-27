@@ -10,8 +10,8 @@ const merged = data.upstream.find((p) => p.state === 'merged' && p.repo === 'ans
 const proof = [
   { value: expert.code, label: `Microsoft Certified: ${expert.name}`, href: '/#credentials' },
   ...(merged ? [{ value: 'ansible-lint', label: 'schema fix merged upstream', href: merged.url }] : []),
-  { value: '127 PRs', label: 'merged while hardening KONTA, a WhatsApp-driven ledger', href: '/work/konta/' },
-  { value: '468 tests', label: 'behind JahUs and its guarded releases', href: '/work/jahus/' },
+  { value: '130 PRs', label: 'merged on KONTA, a ledger driven from WhatsApp', href: '/work/konta/' },
+  { value: '6 ADRs', label: 'behind a public Azure hub-spoke design in Terraform', href: '/work/azure-hub-spoke/' },
 ];
 
 const healthy = statusRows.filter((r) => r.state === 'ok').length;
@@ -38,13 +38,6 @@ const healthy = statusRows.filter((r) => r.state === 'ok').length;
         {' · '}<span data-status-edge>edge checking…</span>
       </p>
     </div>
-    <Topology
-      diagram={siteDiagram}
-      scale={{ nodeW: 156, nodeH: 60, colGap: 36, rowGap: 20, pad: 8, top: 4 }}
-      inspector={false}
-      tableLabel="View as table"
-      techLines={1}
-    />
     <div class="trace" data-trace hidden>
       <button type="button" data-trace-play>Trace a deploy</button>
       <p class="meta" aria-live="polite">
@@ -56,6 +49,13 @@ const healthy = statusRows.filter((r) => r.state === 'ok').length;
         ))}
       </p>
     </div>
+    <Topology
+      diagram={siteDiagram}
+      scale={{ nodeW: 156, nodeH: 60, colGap: 36, rowGap: 20, pad: 8, top: 4 }}
+      inspector={false}
+      tableLabel="View as table"
+      techLines={1}
+    />
   </div>
 
   <ul class="proof" aria-label="Evidence">
@@ -142,7 +142,7 @@ const healthy = statusRows.filter((r) => r.state === 'ok').length;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: 16px;
-    margin-top: 8px;
+    margin-bottom: 16px;
     /* Two lines of text, so stepping never moves the page. */
     min-height: 48px;
   }
@@ -154,6 +154,7 @@ const healthy = statusRows.filter((r) => r.state === 'ok').length;
     border-radius: var(--radius-sm);
     background: var(--surface-2);
     color: var(--fg);
+    white-space: nowrap;
     font: 500 14px var(--font-mono);
     cursor: pointer;
   }
@@ -240,6 +241,16 @@ const healthy = statusRows.filter((r) => r.state === 'ok').length;
       gap: 8px;
       min-height: 112px;
       align-content: start;
+    }
+
+    /* While it runs, the narration stays in view above the tall diagram. */
+    .trace[data-running] {
+      position: sticky;
+      top: 64px;
+      z-index: 1;
+      padding-top: 8px;
+      scroll-margin-top: 64px;
+      background: var(--bg);
     }
 
     .proof {

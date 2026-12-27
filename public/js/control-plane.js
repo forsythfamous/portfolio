@@ -30,7 +30,6 @@
   const edgeNodes = document.querySelectorAll('.node[data-node="pages"]');
 
   const setEdge = (state, text) => {
-    document.querySelectorAll('[data-trace-live]').forEach((el) => (el.textContent = text));
     edgeNodes.forEach((node) => {
       const glyph = node.querySelector('.status');
       if (glyph) glyph.dataset.state = state;

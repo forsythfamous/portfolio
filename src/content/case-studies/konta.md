@@ -10,8 +10,8 @@ stack: ['Cloud Run', 'Firestore', 'Secret Manager', 'Cloud Scheduler', 'Firebase
 diagram: 'konta'
 core: 'The model proposes, a person confirms, deterministic code commits.'
 proof:
-  - { value: '127', label: 'merged pull requests' }
-  - { value: '119', label: 'test files' }
+  - { value: '130', label: 'merged pull requests' }
+  - { value: '125', label: 'test files' }
   - { value: '8', label: 'browser specs' }
 tldr:
   problem: 'Small merchants keep their books in notebooks and chat threads. Putting a language model and WhatsApp in front of a financial ledger makes correctness and security the actual product.'
@@ -85,7 +85,7 @@ next:
   - 'Key the general API rate limiter by user after authentication, not by IP.'
   - 'Apply the message-log consent gate and a retention TTL to the raw inbound webhook log.'
   - 'Make the once-a-day summary guard a transactional create instead of read-then-send.'
-updated: '2026-10-20'
+updated: '2026-12-27'
 ---
 
 ## Context and constraints
@@ -111,8 +111,8 @@ attempt, voice notes capped at 5 MB, inbound text at 4,096 characters, request b
 
 ## Verification
 
-- **127 merged pull requests**, each carrying its own rationale.
-- **119 test files** run by a custom runner that executes each file in its own process, strips cloud credentials from the
+- **130 merged pull requests**, each carrying its own rationale.
+- **125 test files** run by a custom runner that executes each file in its own process, strips cloud credentials from the
   environment and refuses to use Firestore unless it points at the emulator; the same suite runs against the emulator.
 - Suites target concurrency and isolation directly: claim fencing, proposal concurrency, cross-tenant isolation, end-to-end webhooks, HMAC.
 - The tests themselves were audited: nine files that always reported a pass were found and fixed (PR #43).

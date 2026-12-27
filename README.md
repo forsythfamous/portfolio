@@ -9,7 +9,7 @@ It is a static [Astro](https://astro.build) site on Cloudflare Pages that keeps 
   build and checked live from the visitor's browser.
 - **Nightly deploys**: `.github/workflows/deploy.yml` builds and deploys on push to `main` and every night.
 - **Case-study agent**: `.github/workflows/case-study-agent.yml` runs an AI agent weekly and opens a
-  `case-study-draft` pull request when a repository deserves a write-up. Nothing ships without review.
+  `case-study-draft` pull request when a repository deserves a write-up. Merging it is a manual decision.
 
 ## Local development
 

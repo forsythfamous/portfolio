@@ -1,12 +1,26 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test as base } from '@playwright/test';
+
+// The preview server does not apply public/_headers, so add the production CSP here:
+// a violation is logged to the console and fails the page checks.
+const csp = readFileSync('public/_headers', 'utf8').match(/Content-Security-Policy: (.+)/)![1];
+const test = base.extend({
+  page: async ({ page }, use) => {
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
+      const response = await route.fetch();
+      await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': csp } });
+    });
+    await use(page);
+  },
+});
 
 const studies = readdirSync('src/content/case-studies').map((f) => `/work/${f.replace('.md', '')}/`);
 const pages = ['/', '/privacy/', ...studies];
 
 for (const path of pages) {
-  for (const width of [375, 768, 1440]) {
+  for (const width of [320, 375, 768, 1440]) {
     test(`${path} at ${width}px: no errors, overflow or broken images`, async ({ page }) => {
       const errors: string[] = [];
       page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -78,6 +92,34 @@ test('tracing a deploy walks every step and can be stopped', async ({ page }) =>
   await button.click();
   await expect(page.locator('[data-trace-idle]')).toBeVisible();
   await expect(page.locator('[data-tracing]')).toHaveCount(0);
+});
+
+test('hovering or clicking the diagram does not disturb a running trace', async ({ page }) => {
+  await page.goto('/');
+  const svg = page.locator('[data-topology="site"] .topo-h');
+  await svg.locator('[data-node="devto"]').click();
+  await page.locator('[data-trace-play]').click();
+  await svg.locator('[data-node="you"]').click();
+  await expect(svg).not.toHaveAttribute('data-active');
+  await expect(svg.locator('[data-node="agent"]')).toHaveCSS('opacity', '1');
+});
+
+test('on a phone the trace keeps its narration in view', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 660 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('[data-trace-play]').click();
+  await expect(page.locator('[data-trace-step="agent"]')).toBeInViewport();
+  await expect(page.locator('.topo-v [data-node="agent"]')).toBeInViewport({ ratio: 0.99 });
+  await expect(page.locator('.packet')).toHaveCount(0);
+});
+
+test('the contents list follows the reader', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/work/konta/');
+  await page.locator('[data-toc] a', { hasText: 'Decisions' }).click();
+  await expect(page.locator('[data-toc] a[aria-current]')).toHaveText('Decisions');
 });
 
 test('unknown routes get the 404 page', async ({ page }) => {

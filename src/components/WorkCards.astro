@@ -111,4 +111,15 @@ const studies = (await getCollection('caseStudies', ({ data }) => !data.draft)).
       grid-template-columns: 1fr;
     }
   }
+
+  /* Labels would be too small to read on a phone; the study has the full diagram. */
+  @media (max-width: 480px) {
+    .thumb {
+      display: none;
+    }
+
+    .cards {
+      gap: 40px;
+    }
+  }
 </style>

@@ -32,6 +32,8 @@ const thumb = mode === 'thumb';
 // Thumbnails use tighter gaps so their labels stay readable at card size.
 const THUMB = { nodeW: 154, nodeH: 60, colGap: 30, rowGap: 20, pad: 18, top: 8 };
 const horizontal = layoutHorizontal(dg, thumb ? THUMB : scale);
+// Text in a client's pill starts past the rounded end.
+const inset = (n: { kind: string }) => (n.kind === 'client' ? 22 : 12);
 // Monospace technology text: 10.5px at 0.6em per character.
 const fit = (w: number) => Math.floor((w - 22) / 6.3);
 const vertical = thumb ? null : layoutVertical(dg);
@@ -117,9 +119,9 @@ const variants: { layout: Layout; cls: string; lines: number }[] = thumb
             ))
           ) : (
             <>
-              <text class="tag" x={n.x + 12} y={n.y + 17}>{KIND_TAG[n.kind]}</text>
-              <text class="name" x={n.x + 12} y={n.y + 35}>{truncate(n.name, 22)}</text>
-              {wrap(n.tech, fit(n.w), lines).map((l, i) => <text class="tech" x={n.x + 12} y={n.y + 51 + i * 14}>{l}</text>)}
+              <text class="tag" x={n.x + inset(n)} y={n.y + 17}>{KIND_TAG[n.kind]}</text>
+              <text class="name" x={n.x + inset(n)} y={n.y + 35}>{truncate(n.name, 22)}</text>
+              {wrap(n.tech, fit(n.w - 2 * (inset(n) - 12)), lines).map((l, i) => <text class="tech" x={n.x + inset(n)} y={n.y + 51 + i * 14}>{l}</text>)}
             </>
           )}
           {n.status && (

@@ -8,11 +8,11 @@ status: 'Public source'
 source: 'https://github.com/forsythfamous/portfolio'
 stack: ['Astro', 'Cloudflare Pages', 'GitHub Actions', 'GitHub API', 'dev.to API', 'Playwright']
 diagram: 'site'
-core: 'An agent may propose content; only a reviewed pull request can publish it.'
+core: 'An agent may draft content; a person decides what merges.'
 proof:
   - { value: '0', label: 'inline scripts or styles' }
   - { value: '4', label: 'sources, all optional' }
-  - { value: '1', label: 'path to main: review' }
+  - { value: '1', label: 'rebuild every night' }
 tldr:
   problem: 'A portfolio goes stale the week it is published, and most of what portfolios claim cannot be checked.'
   decision: 'Make keeping it current the pipeline''s job, show the pipeline on the home page, and publish nothing a repository cannot back.'
@@ -44,11 +44,11 @@ decisions:
       - { label: 'public/_headers', url: 'https://github.com/forsythfamous/portfolio/blob/main/public/_headers' }
       - { label: '.github/workflows/ci.yml', url: 'https://github.com/forsythfamous/portfolio/blob/main/.github/workflows/ci.yml' }
   - title: 'The agent proposes; review commits'
-    decision: 'The repository includes a scheduled workflow that runs an AI agent against my public repositories. When one is new or has changed significantly, it drafts a case study and opens a pull request labelled case-study-draft, listing the files it relied on. It has no path to main except a reviewed merge.'
+    decision: 'The repository includes a scheduled workflow that runs an AI agent against my public repositories. When one is new or has changed significantly, it drafts a case study and opens a pull request labelled case-study-draft, listing the files it relied on. Its instructions end at the pull request; merging is a person''s job.'
     options:
       - 'Let the agent commit to main: always current, and unreviewed claims in public.'
       - 'Pull requests only.'
-    tradeoff: 'Content waits for review.'
+    tradeoff: 'Content waits for review, and the boundary is a convention: the workflow token could push. Enforcing it with a branch rule is listed under next.'
     evidence:
       - { label: '.github/workflows/case-study-agent.yml', url: 'https://github.com/forsythfamous/portfolio/blob/main/.github/workflows/case-study-agent.yml' }
   - title: 'Only evidence-backed content'
@@ -62,12 +62,13 @@ decisions:
 failures:
   - { failure: 'GitHub or dev.to API down', detection: 'Fetch wrapper records the error', mitigation: 'Build ships; node shows a warning', evidence: 'fetch-data.mjs' }
   - { failure: 'Inline script or style slips in', detection: 'CI grep on the build output', mitigation: 'Build fails before deploy', evidence: 'ci.yml' }
-  - { failure: 'A page overflows, errors or links nowhere', detection: 'Playwright on every pull request', mitigation: 'Check fails before merge', evidence: 'tests/site.spec.ts' }
+  - { failure: 'A page overflows, errors or links nowhere', detection: 'Playwright on every pull request', mitigation: 'Check fails on the pull request', evidence: 'tests/site.spec.ts' }
   - { failure: 'Agent drafts an unsupported claim', detection: 'PR review against cited files', mitigation: 'Not merged', evidence: 'case-study-agent.yml' }
   - { failure: 'Visitor has a stale page', detection: 'Live status.json SHA differs', mitigation: 'Status line says a newer build is live', evidence: 'control-plane.js' }
 next:
+  - 'Protect main with a rule that requires a pull request and passing checks, so the agent boundary is enforced rather than instructed.'
   - 'Add an uptime monitor to the status diagram once the site is on its own domain.'
-  - 'Gate the nightly deploy on the same browser checks that pull requests run.'
+  - 'Gate deploys, including the nightly one, on the same browser checks that pull requests run.'
 updated: '2026-12-27'
 ---
 
@@ -97,6 +98,7 @@ async function attempt(source, fn, fallback) {
 ## Verification
 
 - `astro check` type-checks every build.
-- CI fails if the output contains inline scripts, inline styles or `data:` URIs that the CSP would block.
-- Playwright runs on every pull request against the built site: each page at 375, 768 and 1440 pixels for console errors,
+- CI fails if the output contains inline scripts, styles, style attributes, event handlers or `data:` URIs in CSS, and the
+  browser checks load every page under the production Content Security Policy.
+- Playwright runs on every pull request against the built site: each page at 320, 375, 768 and 1440 pixels for console errors,
   horizontal overflow, broken images, dead internal links and anchors, plus an axe accessibility scan.

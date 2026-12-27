@@ -29,7 +29,7 @@ export const siteDiagram: Diagram = {
   id: 'site',
   title: 'How this site is built and served',
   summary:
-    'Pushes and a nightly schedule run the deploy workflow, which pulls from the GitHub and dev.to APIs and ships to Cloudflare Pages. The case-study agent can only propose changes through a reviewed pull request.',
+    'Pushes and a nightly schedule run the deploy workflow, which pulls from the GitHub and dev.to APIs and ships to Cloudflare Pages. The case-study agent drafts on a branch; what merges is my decision.',
   components: [
     {
       id: 'agent',
@@ -39,7 +39,7 @@ export const siteDiagram: Diagram = {
       col: 0,
       row: 0,
       status: agentState,
-      note: 'Scheduled AI agent workflow. When a public repository is new or has changed significantly, it drafts a case study and opens a pull request labelled case-study-draft. Nothing ships until it is reviewed and merged.',
+      note: 'Scheduled AI agent workflow. When a public repository is new or has changed significantly, it drafts a case study and opens a pull request labelled case-study-draft. Its job ends there: merging is mine.',
       href: 'https://github.com/forsythfamous/portfolio/pulls?q=label%3Acase-study-draft',
     },
     {
@@ -93,7 +93,7 @@ export const siteDiagram: Diagram = {
     { id: 'you', name: 'You', kind: 'client', tech: 'this browser', col: 3, row: 1 },
   ],
   flows: [
-    { from: 'agent', to: 'repo', label: 'pull request, merged only after review', type: 'control' },
+    { from: 'agent', to: 'repo', label: 'pull request, for me to merge or close', type: 'control' },
     { from: 'repo', to: 'actions', label: 'push to main', type: 'control' },
     { from: 'ghapi', to: 'actions', label: 'repos, upstream PRs, contributions', type: 'data' },
     { from: 'devto', to: 'actions', label: 'articles', type: 'data' },
@@ -106,8 +106,8 @@ export const siteDiagram: Diagram = {
 
 /** The hero's "trace a deploy" walk. Each step lights a node and the flow into it. */
 export const traceSteps = [
-  { node: 'agent', phase: 'Propose', text: 'A change starts as a pull request. The agent can open one; it cannot merge one.' },
-  { node: 'repo', phase: 'Gate', text: `Review decides. main is at ${short(data.build.sha)}.` },
+  { node: 'agent', phase: 'Propose', text: 'A change starts on a branch, never on the live site.' },
+  { node: 'repo', phase: 'Gate', text: `Merging to main is the decision to ship. main is at ${short(data.build.sha)}.` },
   {
     node: 'actions',
     phase: 'Commit',

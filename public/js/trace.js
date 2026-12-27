@@ -17,6 +17,7 @@
 
   const clear = () => {
     run++;
+    delete root.dataset.running;
     clearTimeout(timer);
     for (const svg of svgs) {
       svg.querySelectorAll('[data-step]').forEach((el) => el.removeAttribute('data-step'));
@@ -59,6 +60,9 @@
   const go = (i) => {
     const id = steps[i].dataset.traceStep;
     const from = i > 0 ? steps[i - 1].dataset.traceStep : null;
+    // Copied once per run, so the live region is not re-announced on every edge check.
+    const live = steps[i].querySelector('[data-trace-live]');
+    if (live) live.textContent = figure.querySelector('.node[data-node="pages"] .tech').textContent;
     say(steps[i]);
     for (const svg of svgs) {
       svg.dataset.tracing = '';
@@ -84,8 +88,12 @@
   button.addEventListener('click', () => {
     if (button.textContent === 'Stop') return stop();
     clear();
+    // Inspection and tracing both dim the diagram; only one may be active.
+    for (const svg of svgs) svg.dispatchEvent(new Event('topology:reset'));
     button.textContent = 'Stop';
+    root.dataset.running = '';
     go(0);
+    if (getComputedStyle(root).position === 'sticky') root.scrollIntoView({ block: 'start' });
   });
 
   root.hidden = false;
