@@ -9,7 +9,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -27,11 +27,16 @@ jobs:
 
       - name: No inline scripts or styles (CSP is script-src/style-src 'self')
         run: |
-          if grep -rEl '<script(\s[^>]*)?>[^<]|<style' dist --include='*.html'; then
-            echo "::error::Inline <script> or <style> found; it would be blocked by the CSP in public/_headers"
+          if grep -rEl '<script(\s[^>]*)?>[^<]|<style|<[^>]+\s(style|on[a-z]+)="' dist --include='*.html'; then
+            echo "::error::Inline script, style or event handler found; it would be blocked by the CSP in public/_headers"
             exit 1
           fi
           if grep -rl 'url(data:' dist/_astro --include='*.css'; then
             echo "::error::data: URI in CSS; font-src/img-src policy would block it"
             exit 1
           fi
+
+      - name: Browser checks (layout, links, console, accessibility)
+        run: |
+          npx playwright install --with-deps chromium
+          npm test

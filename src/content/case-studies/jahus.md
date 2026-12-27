@@ -9,6 +9,10 @@ source: 'private'
 stack: ['Firebase Hosting', 'Cloud Functions v2', 'Firestore', 'Firebase Auth', 'App Check', 'Cloud Monitoring', 'GitHub Actions', 'Playwright', 'TypeScript']
 diagram: 'jahus'
 core: 'Production changes only from a release tag, through a script that verifies its own result.'
+proof:
+  - { value: '468', label: 'automated test cases' }
+  - { value: '34', label: 'security-rule tests' }
+  - { value: '16', label: 'callable functions' }
 tldr:
   problem: 'Several Firebase projects live on one account: an emulator project, staging, production, an earlier beta and unrelated ones. A mistyped alias or a default project is all it takes to ship to the wrong place.'
   decision: 'Make the safe path the only path: allowlisted targets, tagged releases, a typed confirmation, and checks after every deploy.'

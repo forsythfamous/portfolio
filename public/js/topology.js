@@ -17,6 +17,7 @@
       nodes[0].tabIndex = 0;
 
       const show = (node) => {
+        if (node && 'tracing' in svg.dataset) return;
         svg.querySelectorAll('[data-hl]').forEach((el) => el.removeAttribute('data-hl'));
         if (!node) {
           delete svg.dataset.active;
@@ -43,6 +44,7 @@
       };
 
       const pin = (node) => {
+        if (node && 'tracing' in svg.dataset) return;
         for (const n of nodes) n.setAttribute('aria-pressed', String(n === node));
         pinned = node;
         show(node);
@@ -68,6 +70,8 @@
           Math.abs(n.dataset.row - row) < Math.abs(best.dataset.row - row) ? n : best,
         );
       };
+
+      svg.addEventListener('topology:reset', () => pin(null));
 
       for (const node of nodes) {
         node.addEventListener('mouseenter', () => !pinned && show(node));

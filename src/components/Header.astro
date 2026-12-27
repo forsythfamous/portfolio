@@ -4,7 +4,7 @@ import { profile } from '../data/profile';
 
 const nav = [
   { href: '/#work', label: 'Work' },
-  { href: '/#notes', label: 'Notes' },
+  { href: '/#credentials', label: 'Credentials' },
   { href: '/#elsewhere', label: 'Contact' },
 ];
 ---
@@ -80,7 +80,14 @@ const nav = [
     }
 
     nav a {
-      padding: 0 8px;
+      padding: 0 6px;
+      font-size: 14px;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .brand span {
+      display: none;
     }
   }
 </style>

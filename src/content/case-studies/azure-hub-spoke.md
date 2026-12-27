@@ -9,6 +9,10 @@ source: 'https://github.com/forsythfamous/azure-hub-spoke'
 stack: ['Terraform', 'azurerm 4.x', 'Virtual Network', 'Private Endpoints', 'Private DNS', 'Application Gateway WAF_v2', 'Azure Firewall', 'Log Analytics', 'GitHub Actions', 'OIDC', 'tflint', 'trivy']
 diagram: 'azure'
 core: 'Built so that nothing is applied unless a fresh plan matches the one a reviewer approved.'
+proof:
+  - { value: '6', label: 'decision records' }
+  - { value: '2', label: 'identities by design' }
+  - { value: '0', label: 'client secrets needed' }
 tldr:
   problem: 'Data services reachable on public endpoints, spokes that can talk to each other by accident, and infrastructure changes reviewed as code diffs rather than as what will actually change.'
   decision: 'Private endpoints with centrally hosted DNS, a WAF in Prevention mode, isolation as the default, and a pipeline in which apply runs only after approval and only if the plan has not changed since.'

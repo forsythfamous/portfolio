@@ -179,10 +179,33 @@
   stroke-width: 2;
 }
 
+/* Deploy trace (hero): the current step stays lit, a packet runs along its flow. */
+.topo[data-tracing] .node:not([data-step]),
+.topo[data-tracing] .flow:not([data-step]) {
+  opacity: 0.35;
+}
+
+.node[data-step='now'] .shape {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.flow[data-step] {
+  stroke: var(--fg);
+}
+
+.packet {
+  fill: var(--accent-text);
+  pointer-events: none;
+}
+
 /* Thumbnails */
 .topology.is-thumb .name {
-  font-size: 15px;
+  font-size: 17px;
+  text-anchor: middle;
 }
+
+
 
 .topology.is-thumb .node .shape {
   opacity: 0.85;

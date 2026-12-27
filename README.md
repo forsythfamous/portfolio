@@ -9,7 +9,7 @@ It is a static [Astro](https://astro.build) site on Cloudflare Pages that keeps 
   build and checked live from the visitor's browser.
 - **Nightly deploys**: `.github/workflows/deploy.yml` builds and deploys on push to `main` and every night.
 - **Case-study agent**: `.github/workflows/case-study-agent.yml` runs an AI agent weekly and opens a
-  `case-study-draft` pull request when a repository deserves a write-up. Nothing ships without review.
+  `case-study-draft` pull request when a repository deserves a write-up. Merging it is a manual decision.
 
 ## Local development
 
@@ -18,6 +18,8 @@ npm install
 GITHUB_TOKEN=$(gh auth token) npm run fetch-data   # optional token enables the contribution calendar
 npm run dev
 npm run build    # fetch data, type-check, build to dist/
+npm test         # browser checks against dist/ (run after a build)
+npm run og       # redraw the share images in public/og/
 ```
 
 ## Content
@@ -26,6 +28,7 @@ npm run build    # fetch data, type-check, build to dist/
 |---|---|
 | Profile, stats, certifications | `src/data/profile.ts` |
 | Case studies | `src/content/case-studies/*.md` |
+| Share images | `public/og/*.png`, drawn by `scripts/og.mjs` from the case-study titles |
 | Headshot | `src/assets/headshot.jpg` |
 | Security headers (CSP, HSTS) | `public/_headers` |
 
