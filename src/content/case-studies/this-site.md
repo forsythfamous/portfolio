@@ -9,6 +9,10 @@ source: 'https://github.com/forsythfamous/portfolio'
 stack: ['Astro', 'Cloudflare Pages', 'GitHub Actions', 'GitHub API', 'dev.to API', 'Playwright']
 diagram: 'site'
 core: 'An agent may propose content; only a reviewed pull request can publish it.'
+proof:
+  - { value: '0', label: 'inline scripts or styles' }
+  - { value: '4', label: 'sources, all optional' }
+  - { value: '1', label: 'path to main: review' }
 tldr:
   problem: 'A portfolio goes stale the week it is published, and most of what portfolios claim cannot be checked.'
   decision: 'Make keeping it current the pipeline''s job, show the pipeline on the home page, and publish nothing a repository cannot back.'
@@ -58,12 +62,13 @@ decisions:
 failures:
   - { failure: 'GitHub or dev.to API down', detection: 'Fetch wrapper records the error', mitigation: 'Build ships; node shows a warning', evidence: 'fetch-data.mjs' }
   - { failure: 'Inline script or style slips in', detection: 'CI grep on the build output', mitigation: 'Build fails before deploy', evidence: 'ci.yml' }
+  - { failure: 'A page overflows, errors or links nowhere', detection: 'Playwright on every pull request', mitigation: 'Check fails before merge', evidence: 'tests/site.spec.ts' }
   - { failure: 'Agent drafts an unsupported claim', detection: 'PR review against cited files', mitigation: 'Not merged', evidence: 'case-study-agent.yml' }
   - { failure: 'Visitor has a stale page', detection: 'Live status.json SHA differs', mitigation: 'Status line says a newer build is live', evidence: 'control-plane.js' }
 next:
   - 'Add an uptime monitor to the status diagram once the site is on its own domain.'
-  - 'Run the link and layout checks as a Playwright job in CI.'
-updated: '2026-10-05'
+  - 'Gate the nightly deploy on the same browser checks that pull requests run.'
+updated: '2026-12-27'
 ---
 
 ## How a build works
@@ -93,4 +98,5 @@ async function attempt(source, fn, fallback) {
 
 - `astro check` type-checks every build.
 - CI fails if the output contains inline scripts, inline styles or `data:` URIs that the CSP would block.
-- Links, anchors and layouts at 375, 768 and 1440 pixels are checked with Playwright before changes ship.
+- Playwright runs on every pull request against the built site: each page at 375, 768 and 1440 pixels for console errors,
+  horizontal overflow, broken images, dead internal links and anchors, plus an axe accessibility scan.

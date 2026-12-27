@@ -38,7 +38,7 @@
   --gutter: 24px;
   --spine-x: 6px; /* spine position inside the container */
   --spine-indent: 44px; /* content offset from the spine */
-  --section-gap: 128px;
+  --section-gap: 112px;
 
   --radius: 10px;
   --radius-sm: 6px;
@@ -299,6 +299,13 @@ img {
 
 .rows > li:first-child {
   border-top: 1px solid var(--line);
+}
+
+/* Cross-fade between pages where the browser supports it. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

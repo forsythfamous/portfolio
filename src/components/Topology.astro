@@ -10,6 +10,7 @@ import {
   layoutHorizontal,
   layoutVertical,
   truncate,
+  wrap,
   type Diagram,
   type Layout,
 } from '../lib/topology';
@@ -22,11 +23,17 @@ interface Props {
   scale?: Parameters<typeof layoutHorizontal>[1];
   inspector?: boolean;
   tableLabel?: string;
+  /** Lines available for the technology text in the horizontal layout. */
+  techLines?: number;
 }
 
-const { diagram: dg, mode = 'full', caption, scale, inspector = true, tableLabel = 'Components and flows as text' } = Astro.props;
+const { diagram: dg, mode = 'full', caption, scale, inspector = true, tableLabel = 'Components and flows as text', techLines = 2 } = Astro.props;
 const thumb = mode === 'thumb';
-const horizontal = layoutHorizontal(dg, scale);
+// Thumbnails use tighter gaps so their labels stay readable at card size.
+const THUMB = { nodeW: 154, nodeH: 60, colGap: 30, rowGap: 20, pad: 18, top: 8 };
+const horizontal = layoutHorizontal(dg, thumb ? THUMB : scale);
+// Monospace technology text: 10.5px at 0.6em per character.
+const fit = (w: number) => Math.floor((w - 22) / 6.3);
 const vertical = thumb ? null : layoutVertical(dg);
 const p = `t-${dg.id}`;
 
@@ -40,16 +47,16 @@ const ariaFor = (id: string) => {
   );
 };
 
-const variants: { layout: Layout; cls: string; techMax: number }[] = thumb
-  ? [{ layout: horizontal, cls: 'topo-h', techMax: 0 }]
+const variants: { layout: Layout; cls: string; lines: number }[] = thumb
+  ? [{ layout: horizontal, cls: 'topo-h', lines: 0 }]
   : [
-      { layout: horizontal, cls: 'topo-h', techMax: 26 },
-      { layout: vertical!, cls: 'topo-v', techMax: 40 },
+      { layout: horizontal, cls: 'topo-h', lines: techLines },
+      { layout: vertical!, cls: 'topo-v', lines: 1 },
     ];
 ---
 
 <figure class:list={['topology', thumb ? 'is-thumb' : 'is-full']} data-topology={thumb ? undefined : dg.id} aria-hidden={thumb ? 'true' : undefined}>
-  {variants.map(({ layout, cls, techMax }, vi) => (
+  {variants.map(({ layout, cls, lines }, vi) => (
     <svg
       class:list={['topo', cls]}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
@@ -105,12 +112,14 @@ const variants: { layout: Layout; cls: string; techMax: number }[] = thumb
           <path class="shape" d={n.shape} />
           {n.inner && <path class="shape-inner" d={n.inner} />}
           {thumb ? (
-            <text class="name" x={n.x + 12} y={n.y + n.h / 2 + 5}>{truncate(n.name, 20)}</text>
+            wrap(n.name, 14, 2).map((l, i, all) => (
+              <text class="name" x={n.x + n.w / 2} y={n.y + n.h / 2 + 6 + (i - (all.length - 1) / 2) * 20}>{l}</text>
+            ))
           ) : (
             <>
               <text class="tag" x={n.x + 12} y={n.y + 17}>{KIND_TAG[n.kind]}</text>
               <text class="name" x={n.x + 12} y={n.y + 35}>{truncate(n.name, 22)}</text>
-              {techMax > 0 && <text class="tech" x={n.x + 12} y={n.y + 51}>{truncate(n.tech, techMax)}</text>}
+              {wrap(n.tech, fit(n.w), lines).map((l, i) => <text class="tech" x={n.x + 12} y={n.y + 51 + i * 14}>{l}</text>)}
             </>
           )}
           {n.status && (

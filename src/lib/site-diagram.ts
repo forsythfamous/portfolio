@@ -35,7 +35,7 @@ export const siteDiagram: Diagram = {
       id: 'agent',
       name: 'Case-study agent',
       kind: 'ci',
-      tech: data.agent?.lastRun ? `${data.agent.openDrafts} draft(s) in review` : 'scheduled · PR-gated',
+      tech: data.agent?.lastRun ? data.agent.openDrafts ? `${data.agent.openDrafts} in review` : 'no open drafts' : 'scheduled · PR-gated',
       col: 0,
       row: 0,
       status: agentState,
@@ -46,7 +46,7 @@ export const siteDiagram: Diagram = {
       id: 'ghapi',
       name: 'GitHub API',
       kind: 'external',
-      tech: data.contributions ? `${data.contributions.total} contributions / yr` : 'repos · upstream PRs',
+      tech: data.contributions ? `${data.contributions.total.toLocaleString('en-GB')} contribs / yr` : 'repos · upstream PRs',
       col: 0,
       row: 1,
       status: failed('github') ? 'warn' : 'ok',
@@ -103,6 +103,19 @@ export const siteDiagram: Diagram = {
   ],
   boundaries: [],
 };
+
+/** The hero's "trace a deploy" walk. Each step lights a node and the flow into it. */
+export const traceSteps = [
+  { node: 'agent', phase: 'Propose', text: 'A change starts as a pull request. The agent can open one; it cannot merge one.' },
+  { node: 'repo', phase: 'Gate', text: `Review decides. main is at ${short(data.build.sha)}.` },
+  {
+    node: 'actions',
+    phase: 'Commit',
+    text: `The workflow fetches data, type-checks and builds.${data.pipeline ? ` Last run: #${data.pipeline.runNumber}, ${data.pipeline.conclusion}.` : ''}`,
+  },
+  { node: 'pages', phase: 'Commit', text: 'The static build and its status.json go to the Cloudflare edge.' },
+  { node: 'you', phase: 'Verify', text: 'Your browser checks the result itself:', live: true },
+];
 
 /** Plain rows for the "view as table" alternative and the status line. */
 export const statusRows = siteDiagram.components

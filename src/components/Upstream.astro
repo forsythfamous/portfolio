@@ -2,16 +2,18 @@
 import SectionHead from './SectionHead.astro';
 import { data } from '../data/site-data';
 
+// Merged work first; open pull requests follow.
+const upstream = [...data.upstream].sort((a, b) => Number(b.state === 'merged') - Number(a.state === 'merged') || b.at.localeCompare(a.at));
 const repos = data.repos.slice(0, 4);
 ---
 
-{data.upstream.length > 0 && (
+{upstream.length > 0 && (
   <section id="upstream" class="section w-list" aria-labelledby="upstream-title">
     <SectionHead path="/upstream" title="Upstream" id="upstream-title" live>
       Changes to other people's tools, synced from GitHub.
     </SectionHead>
     <ul class="rows" role="list">
-      {data.upstream.map((pr) => (
+      {upstream.map((pr) => (
         <li>
           <a class="row" href={pr.url}>
             <span class="glyph" data-state={pr.state === 'merged' ? 'ok' : 'idle'} aria-hidden="true"></span>

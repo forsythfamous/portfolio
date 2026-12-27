@@ -1,4 +1,5 @@
 ---
+import { existsSync } from 'node:fs';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Topology from '../../components/Topology.astro';
@@ -31,9 +32,10 @@ const toc = [
 ];
 ---
 
-<Base title={`${d.title} · Forsyth Famous`} description={d.summary}>
+<Base title={`${d.title} · Forsyth Famous`} description={d.summary} image={existsSync(`public/og/${study.id}.png`) ? study.id : 'home'} type="article">
+  <script src="/js/toc.js" defer is:inline></script>
   <div class="container page">
-    <nav class="toc" aria-label="On this page">
+    <nav class="toc" aria-label="On this page" data-toc>
       <p class="meta toc-path">/work/{study.id}</p>
       <ol>
         {toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}
@@ -58,6 +60,15 @@ const toc = [
         </dl>
         <ul class="stack meta" aria-label="Stack">{d.stack.map((t) => <li>{t}</li>)}</ul>
       </header>
+
+      {d.proof.length > 0 && (
+        <ul class="proof" aria-label="In numbers">{d.proof.map((x) => <li><b>{x.value}</b><span class="meta">{x.label}</span></li>)}</ul>
+      )}
+
+      <details class="toc-m">
+        <summary class="meta">On this page</summary>
+        <ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}</ol>
+      </details>
 
       <dl class="tldr">
         <div><dt>Problem</dt><dd>{d.tldr.problem}</dd></div>
@@ -216,9 +227,71 @@ const toc = [
     white-space: nowrap;
   }
 
+  .proof {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    max-width: var(--prose);
+    list-style: none;
+    margin: 32px 0 0;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .proof li {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+  }
+
+  .proof b {
+    font-size: 32px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+  }
+
+  .toc-m {
+    max-width: var(--prose);
+    margin-top: 24px;
+  }
+
+  .toc-m summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+    color: var(--fg-2);
+  }
+
+  .toc-m summary::before {
+    content: '+';
+    margin-right: 8px;
+    color: var(--accent-text);
+  }
+
+  .toc-m[open] summary::before {
+    content: '−';
+  }
+
+  .toc-m ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .toc-m a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+  }
+
   .tldr {
     max-width: var(--prose);
-    margin: 48px 0 0;
+    margin: 32px 0 0;
     padding: 20px 24px;
     background: var(--surface);
     border-left: 2px solid var(--accent);
@@ -451,6 +524,14 @@ const toc = [
 
     .toc a:hover {
       color: var(--fg);
+    }
+
+    .toc a[aria-current] {
+      color: var(--accent-text);
+    }
+
+    .toc-m {
+      display: none;
     }
 
     .toc-path {

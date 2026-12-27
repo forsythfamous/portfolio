@@ -19,6 +19,7 @@ const caseStudies = defineCollection({
     stack: z.array(z.string()),
     diagram: z.enum(['konta', 'azure', 'jahus', 'site']),
     core: z.string(), // the one-line core decision shown on the card
+    proof: z.array(z.object({ value: z.string(), label: z.string() })).max(3).default([]), // numbers backed by the page itself
     tldr: z.object({ problem: z.string(), decision: z.string(), result: z.string() }),
     decisions: z.array(
       z.object({

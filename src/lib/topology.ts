@@ -127,7 +127,7 @@ function shapeFor(kind: Kind, { x, y, w, h }: Box): { shape: string; inner?: str
 
 // ---------- horizontal (desktop) ----------
 
-const H = { nodeW: 176, nodeH: 64, colGap: 64, rowGap: 40, pad: 32, top: 20 };
+const H = { nodeW: 192, nodeH: 78, colGap: 48, rowGap: 40, pad: 32, top: 20 };
 
 export function layoutHorizontal(dg: Diagram, scale: Partial<typeof H> = {}): Layout {
   const c = { ...H, ...scale };
@@ -301,6 +301,25 @@ export function layoutVertical(dg: Diagram): Layout {
 
 export function truncate(text: string, max: number): string {
   return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
+}
+
+/** Greedy word wrap for SVG text; anything past the last line is truncated. */
+export function wrap(text: string, max: number, lines: number): string[] {
+  const out: string[] = [];
+  let line = '';
+  const words = text.split(' ');
+  for (const [i, word] of words.entries()) {
+    if (!line) line = word;
+    else if (`${line} ${word}`.length <= max) line += ` ${word}`;
+    else if (out.length === lines - 1) {
+      line = [line, ...words.slice(i)].join(' ');
+      break;
+    } else {
+      out.push(line);
+      line = word;
+    }
+  }
+  return [...out, line].map((l) => truncate(l.replace(/^· | ·$/g, ''), max));
 }
 
 /** Flows touching a component, for the inspector and the text table. */

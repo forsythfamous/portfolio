@@ -9,6 +9,10 @@ source: 'private'
 stack: ['Cloud Run', 'Firestore', 'Secret Manager', 'Cloud Scheduler', 'Firebase Auth', 'Node.js', 'Express', 'TypeScript', 'Docker', 'GitHub Actions', 'Workload Identity Federation', 'Playwright', 'WhatsApp Cloud API', 'Gemini']
 diagram: 'konta'
 core: 'The model proposes, a person confirms, deterministic code commits.'
+proof:
+  - { value: '127', label: 'merged pull requests' }
+  - { value: '119', label: 'test files' }
+  - { value: '8', label: 'browser specs' }
 tldr:
   problem: 'Small merchants keep their books in notebooks and chat threads. Putting a language model and WhatsApp in front of a financial ledger makes correctness and security the actual product.'
   decision: 'Nothing a model produces is ever written. It becomes a proposal that a person confirms, and deterministic, idempotent code applies it.'

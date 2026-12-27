@@ -1,8 +1,18 @@
 ---
 import Topology from './Topology.astro';
 import { data } from '../data/site-data';
-import { profile } from '../data/profile';
-import { isDevBuild, siteDiagram, statusRows } from '../lib/site-diagram';
+import { certifications, profile } from '../data/profile';
+import { isDevBuild, siteDiagram, statusRows, traceSteps } from '../lib/site-diagram';
+
+// Proof strip: each item is a claim with the page or pull request that backs it.
+const expert = certifications[0];
+const merged = data.upstream.find((p) => p.state === 'merged' && p.repo === 'ansible/ansible-lint');
+const proof = [
+  { value: expert.code, label: `Microsoft Certified: ${expert.name}`, href: '/#credentials' },
+  ...(merged ? [{ value: 'ansible-lint', label: 'schema fix merged upstream', href: merged.url }] : []),
+  { value: '127 PRs', label: 'merged while hardening KONTA, a WhatsApp-driven ledger', href: '/work/konta/' },
+  { value: '468 tests', label: 'behind JahUs and its guarded releases', href: '/work/jahus/' },
+];
 
 const healthy = statusRows.filter((r) => r.state === 'ok').length;
 ---
@@ -10,9 +20,13 @@ const healthy = statusRows.filter((r) => r.state === 'ok').length;
 <section class="hero" aria-labelledby="hero-title" data-site-status={data.build.sha ?? ''}>
   <div class="intro">
     <h1 id="hero-title">{profile.name}</h1>
+    <p class="role">{profile.role}</p>
     <p class="lead statement">{profile.statement}</p>
     <ul class="meta tags" aria-label="Location and platforms">{profile.meta.split(' · ').map((m) => <li>{m}</li>)}</ul>
-    <p class="howto"><a class="link-accent" href="/work/this-site/">→ read how this site runs</a></p>
+    <p class="actions">
+      <a class="primary" href="#work">See the work</a>
+      <a class="link-accent" href="/work/this-site/">How this site runs →</a>
+    </p>
   </div>
 
   <div class="system">
@@ -29,19 +43,38 @@ const healthy = statusRows.filter((r) => r.state === 'ok').length;
       scale={{ nodeW: 156, nodeH: 60, colGap: 36, rowGap: 20, pad: 8, top: 4 }}
       inspector={false}
       tableLabel="View as table"
+      techLines={1}
     />
+    <div class="trace" data-trace hidden>
+      <button type="button" data-trace-play>Trace a deploy</button>
+      <p class="meta" aria-live="polite">
+        <span data-trace-idle>Follow one change from pull request to your browser.</span>
+        {traceSteps.map((s, i) => (
+          <span data-trace-step={s.node} hidden>
+            <b>{i + 1}/{traceSteps.length} {s.phase}</b> {s.text}{s.live && <>{' '}<span data-trace-live>checking…</span></>}
+          </span>
+        ))}
+      </p>
+    </div>
   </div>
+
+  <ul class="proof" aria-label="Evidence">
+    {proof.map((x) => (
+      <li><a href={x.href}><b>{x.value}</b><span>{x.label}</span></a></li>
+    ))}
+  </ul>
 </section>
 
 <script src="/js/control-plane.js" defer is:inline></script>
+<script src="/js/trace.js" defer is:inline></script>
 
 <style>
   .hero {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: 48px;
+    gap: 56px 48px;
     align-items: center;
-    padding-top: 96px;
+    padding-top: 80px;
   }
 
   h1 {
@@ -50,8 +83,15 @@ const healthy = statusRows.filter((r) => r.state === 'ok').length;
     letter-spacing: -0.035em;
   }
 
+  .role {
+    margin-top: 16px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--fg);
+  }
+
   .statement {
-    margin-top: 24px;
+    margin-top: 16px;
     max-width: 34ch;
   }
 
@@ -69,16 +109,98 @@ const healthy = statusRows.filter((r) => r.state === 'ok').length;
     white-space: nowrap;
   }
 
-  .howto {
-    margin-top: 20px;
-    font-family: var(--font-mono);
-    font-size: 14px;
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    margin-top: 24px;
   }
 
-  .howto a {
+  .actions a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+
+  .primary {
+    padding: 0 20px;
+    border-radius: var(--radius-sm);
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .primary:hover {
+    background: var(--fg-2);
+    color: var(--bg);
+  }
+
+  .trace:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    margin-top: 8px;
+    /* Two lines of text, so stepping never moves the page. */
+    min-height: 48px;
+  }
+
+  .trace button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--graphic);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--fg);
+    font: 500 14px var(--font-mono);
+    cursor: pointer;
+  }
+
+  .trace button:hover {
+    border-color: var(--accent);
+  }
+
+  .trace b {
+    color: var(--accent-text);
+    font-weight: 500;
+  }
+
+  .proof {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0 32px;
+    list-style: none;
+    margin: 0 0 40px;
+    padding: 0;
+  }
+
+  .proof a {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    height: 100%;
+    padding: 16px 0;
+    border-top: 1px solid var(--line-strong);
+    text-decoration: none;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .proof b {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .proof a:hover {
+    border-top-color: var(--accent);
+  }
+
+  .proof a:hover b {
+    color: var(--accent-text);
   }
 
   .system {
@@ -107,8 +229,27 @@ const healthy = statusRows.filter((r) => r.state === 'ok').length;
 
   @media (max-width: 1023px) {
     .hero {
-      grid-template-columns: 1fr;
-      padding-top: 64px;
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 56px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .trace:not([hidden]) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      min-height: 112px;
+      align-content: start;
+    }
+
+    .proof {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 20px;
+      margin-bottom: 24px;
+    }
+
+    .proof b {
+      font-size: 18px;
     }
   }
 </style>

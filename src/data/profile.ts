@@ -22,25 +22,42 @@ export const profile = {
   },
 };
 
-// Credentials, linked to Microsoft Learn share pages (verified 2026-10-05).
+// Credentials, linked to Microsoft Learn share pages (verified 2026-12-27).
 const learn = (id: string) => `https://learn.microsoft.com/api/credentials/share/en-us/Forsythfamous-3964/${id}?sharingId=AE41C8CE11434D50`;
 
 export const certifications = [
-  { code: 'AZ-400', name: 'DevOps Engineer Expert', url: learn('5BAAF193E17745D8') },
-  { code: 'AZ-700', name: 'Azure Network Engineer Associate', url: learn('C1CC44551BE33731') },
-  { code: 'AZ-104', name: 'Azure Administrator Associate', url: learn('DF92838DC9D2E7C0') },
+  { code: 'AZ-400', name: 'DevOps Engineer Expert', earned: 'Jun 2026', url: learn('5BAAF193E17745D8') },
+  { code: 'AZ-700', name: 'Azure Network Engineer Associate', earned: 'Jun 2025', url: learn('C1CC44551BE33731') },
+  { code: 'AZ-104', name: 'Azure Administrator Associate', earned: 'Feb 2026', url: learn('DF92838DC9D2E7C0') },
 ];
 
 // Only the infrastructure, networking, security and identity credentials;
 // Power Automate and Purview are left off the site.
 export const appliedSkills = [
-  { name: 'Configure secure access to your workloads using Azure networking', url: learn('5AC8EB7AB20FD728') },
-  { name: 'Deploy and configure Azure Monitor', url: learn('64970AD0DDB23409') },
-  { name: 'Secure storage for Azure Files and Azure Blob Storage', url: learn('D2AA4099D50AE689') },
-  { name: 'Get started with identities and access using Microsoft Entra', url: learn('770CE074C6822AA9') },
-  { name: 'Get started with Azure management tasks', url: learn('B80F55F3470B0214') },
-  { name: 'Get started with cloud security and monitoring tasks', url: learn('871FEFDE3CFDE403') },
-  { name: 'Administer Active Directory Domain Services', url: learn('CBD217E553C8EAAA') },
+  {
+    area: 'Delivery and containers',
+    items: [
+      { name: 'Implement security through a pipeline using Azure DevOps', url: learn('E5FC531DF031A315') },
+      { name: 'Deploy cloud-native apps using Azure Container Apps', url: learn('4270FA656E00BEE3') },
+    ],
+  },
+  {
+    area: 'Networking, storage and monitoring',
+    items: [
+      { name: 'Configure secure access to your workloads using Azure networking', url: learn('5AC8EB7AB20FD728') },
+      { name: 'Secure storage for Azure Files and Azure Blob Storage', url: learn('D2AA4099D50AE689') },
+      { name: 'Deploy and configure Azure Monitor', url: learn('64970AD0DDB23409') },
+      { name: 'Get started with cloud security and monitoring tasks', url: learn('871FEFDE3CFDE403') },
+    ],
+  },
+  {
+    area: 'Identity and administration',
+    items: [
+      { name: 'Administer Active Directory Domain Services', url: learn('CBD217E553C8EAAA') },
+      { name: 'Get started with identities and access using Microsoft Entra', url: learn('770CE074C6822AA9') },
+      { name: 'Get started with Azure management tasks', url: learn('B80F55F3470B0214') },
+    ],
+  },
 ];
 
 // Propose · Gate · Commit: the method, with where each part is evidenced.

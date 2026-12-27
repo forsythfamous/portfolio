@@ -10,6 +10,8 @@
     "dev": "node scripts/fetch-data.mjs --if-missing && astro dev",
     "build": "node scripts/fetch-data.mjs && astro check && astro build",
     "preview": "astro preview",
+    "test": "playwright test",
+    "og": "node scripts/og.mjs",
     "astro": "astro"
   },
   "dependencies": {
@@ -22,6 +24,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
     "typescript": "^6.0.3"
   }
 }

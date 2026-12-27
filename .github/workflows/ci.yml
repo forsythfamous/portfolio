@@ -9,7 +9,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -35,3 +35,8 @@ jobs:
             echo "::error::data: URI in CSS; font-src/img-src policy would block it"
             exit 1
           fi
+
+      - name: Browser checks (layout, links, console, accessibility)
+        run: |
+          npx playwright install --with-deps chromium
+          npm test

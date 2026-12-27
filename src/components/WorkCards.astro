@@ -21,8 +21,11 @@ const studies = (await getCollection('caseStudies', ({ data }) => !data.draft)).
           <span class="path meta">/work/{s.id}</span>
           <h3>{s.data.title}</h3>
           <p class="core">{s.data.core}</p>
+          {s.data.proof.length > 0 && (
+            <p class="proof meta">{s.data.proof.map((x) => <span><b>{x.value}</b> {x.label}</span>)}</p>
+          )}
           <p class="meta foot">
-            {s.data.source === 'private' ? 'private source' : 'public source'} · {s.data.decisions.length} decisions · {s.data.period}
+            {s.data.source === 'private' ? 'private source' : 'public source'} · {s.data.period}
           </p>
         </a>
       </li>
@@ -37,18 +40,20 @@ const studies = (await getCollection('caseStudies', ({ data }) => !data.draft)).
     padding: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 40px 32px;
+    gap: 56px 32px;
   }
 
   .card {
     display: grid;
+    align-content: start;
     gap: 8px;
     text-decoration: none;
     color: inherit;
   }
 
   .thumb {
-    padding: 14px;
+    aspect-ratio: 2 / 1;
+    padding: 10px;
     background: var(--surface);
     border: 1px solid var(--line-strong);
     border-radius: var(--radius);
@@ -56,8 +61,13 @@ const studies = (await getCollection('caseStudies', ({ data }) => !data.draft)).
     transition: border-color 150ms var(--ease);
   }
 
+  .thumb :global(.topology),
   .thumb :global(.topo) {
-    opacity: 0.75;
+    height: 100%;
+  }
+
+  .thumb :global(.topo) {
+    opacity: 0.85;
     transition: opacity 150ms var(--ease);
   }
 
@@ -83,6 +93,17 @@ const studies = (await getCollection('caseStudies', ({ data }) => !data.draft)).
 
   .core {
     color: var(--fg-2);
+  }
+
+  .proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+  }
+
+  .proof b {
+    color: var(--fg);
+    font-weight: 600;
   }
 
   @media (max-width: 860px) {
