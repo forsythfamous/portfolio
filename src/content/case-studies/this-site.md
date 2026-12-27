@@ -48,7 +48,7 @@ decisions:
     options:
       - 'Let the agent commit to main: always current, and unreviewed claims in public.'
       - 'Pull requests only.'
-    tradeoff: 'Content waits for review, and the boundary is a convention: the workflow token could push. Enforcing it with a branch rule is listed under next.'
+    tradeoff: 'Content waits for a person, and so does every other change: a rule on main requires a pull request and a passing build, with no bypass.'
     evidence:
       - { label: '.github/workflows/case-study-agent.yml', url: 'https://github.com/forsythfamous/portfolio/blob/main/.github/workflows/case-study-agent.yml' }
   - title: 'Only evidence-backed content'
@@ -66,7 +66,6 @@ failures:
   - { failure: 'Agent drafts an unsupported claim', detection: 'PR review against cited files', mitigation: 'Not merged', evidence: 'case-study-agent.yml' }
   - { failure: 'Visitor has a stale page', detection: 'Live status.json SHA differs', mitigation: 'Status line says a newer build is live', evidence: 'control-plane.js' }
 next:
-  - 'Protect main with a rule that requires a pull request and passing checks, so the agent boundary is enforced rather than instructed.'
   - 'Add an uptime monitor to the status diagram once the site is on its own domain.'
   - 'Gate deploys, including the nightly one, on the same browser checks that pull requests run.'
 updated: '2026-12-27'
